@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
+import { ClickTracking } from '@/components/analytics/ClickTracking'
+import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/analytics/GoogleTagManager'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { RevealObserver } from '@/components/layout/RevealObserver'
@@ -41,6 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: settings.siteName,
     ...buildMetadata({ path: '/', settings }),
     formatDetection: { telephone: false },
+    // Google Search Console ownership (also verified by public/googlea436d63221557082.html). Keep both.
+    verification: { google: 'bhV9sAIldNa-bAORniAHn7GlXvqaSIINQWTKkrC52Vs' },
   }
 }
 
@@ -68,6 +72,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     // suppressHydrationWarning only ignores these two elements' own attributes, not their children.
     <html lang="en-IN" className={jakarta.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
+        <GoogleTagManagerNoScript />
+        <GoogleTagManager />
         <JsonLd data={[organizationSchema(settings, team.find((m) => m.isLeader)), websiteSchema(settings)]} />
         <a className="skip-link" href="#main">
           Skip to content
@@ -101,6 +107,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         />
         <MobileActionBar settings={settings} />
         <RevealObserver />
+        <ClickTracking />
       </body>
     </html>
   )

@@ -220,7 +220,12 @@ export function Calculators() {
             </div>
           </dl>
 
-          <Link href="/contact?interest=Mutual%20Funds" className="btn btn--primary">
+          <Link
+            href="/contact?interest=Mutual%20Funds"
+            className="btn btn--primary"
+            data-cta-location="mid_page"
+            data-cta-text="Start Investing with Us"
+          >
             Start Investing with Us <ArrowRight aria-hidden />
           </Link>
           <p className={styles.moreLinks}>

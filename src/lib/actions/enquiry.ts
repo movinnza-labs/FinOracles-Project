@@ -10,7 +10,23 @@ export type EnquiryState = {
   message?: string
   errors?: Partial<Record<Field, string>>
   values?: Partial<Record<Exclude<Field, 'consent'>, string>>
+  /** On success: false when the spam check caught it, so nothing was saved and it is not a lead. */
+  counted?: boolean
+  reason?: 'honeypot' | 'too_fast'
 }
+
+const SUCCESS_MESSAGE = 'Thank you! Your request has been received. Our team will call you back shortly.'
+
+/** A person cannot fill in and send the form faster than this. */
+const MIN_FILL_MS = 3000
+
+/** Spam gets the normal success message, so bots learn nothing. Not saved, not emailed. */
+const spam = (reason: EnquiryState['reason']): EnquiryState => ({
+  status: 'success',
+  message: SUCCESS_MESSAGE,
+  counted: false,
+  reason,
+})
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -55,7 +71,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
   const consent = formData.get('consent') === 'on'
 
   // Honeypot: real visitors never see or fill this field.
-  if (field('website')) return { status: 'success', message: 'Thank you! We will call you back shortly.' }
+  if (field('website')) return spam('honeypot')
 
   const errors: EnquiryState['errors'] = {}
   if (values.name.length < 2) errors.name = 'Please enter your name.'
@@ -65,6 +81,11 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
   if (Object.keys(errors).length) {
     return { status: 'error', message: 'Please correct the highlighted fields.', errors, values }
   }
+
+  // After validation, so quickly sending an incomplete form still shows its errors. The browser sends
+  // the elapsed time rather than a start time, because a wrong device clock would drop real enquiries.
+  const elapsed = field('elapsedMs')
+  if (elapsed && Number(elapsed) < MIN_FILL_MS) return spam('too_fast')
 
   const h = await headers()
   // The proxy (Nginx) puts the real client IP last; earlier entries can be set by the client.
@@ -87,7 +108,8 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
     })
     return {
       status: 'success',
-      message: 'Thank you! Your request has been received. Our team will call you back shortly.',
+      message: SUCCESS_MESSAGE,
+      counted: true,
     }
   } catch (err) {
     console.error('[enquiry] failed to save', err)

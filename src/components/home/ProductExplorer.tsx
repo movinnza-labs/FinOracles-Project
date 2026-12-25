@@ -153,7 +153,13 @@ export function ProductExplorer({ products, label, contactAnchor = '#contact', w
           )}
 
           <div className={styles.actions}>
-            <a href={contactAnchor || '#contact'} className="btn btn--primary" onClick={prefillEnquiry}>
+            <a
+              href={contactAnchor || '#contact'}
+              className="btn btn--primary"
+              onClick={prefillEnquiry}
+              data-cta-location="mid_page"
+              data-cta-text={`Enquire about ${shortName}`}
+            >
               Enquire about {shortName}
               <ArrowRight aria-hidden />
             </a>

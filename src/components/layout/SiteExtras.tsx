@@ -83,7 +83,12 @@ export function CtaBand({ band }: { band: Footer['ctaBand'] }) {
             {band.text && <p className={styles.ctaText}>{band.text}</p>}
           </div>
           {band.buttonUrl && (
-            <Link href={band.buttonUrl} className={`btn btn--primary ${styles.ctaButton}`}>
+            <Link
+              href={band.buttonUrl}
+              className={`btn btn--primary ${styles.ctaButton}`}
+              data-cta-location="footer"
+              data-cta-text={band.buttonLabel || 'Book a Free Consultation'}
+            >
               {band.buttonLabel || 'Book a Free Consultation'} <ArrowRight aria-hidden />
             </Link>
           )}
@@ -112,7 +117,7 @@ export function MobileActionBar({ settings }: { settings: SiteSetting }) {
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
-      <Link href="/contact" className={styles.mobileBarPrimary}>
+      <Link href="/contact" className={styles.mobileBarPrimary} data-cta-location="sticky" data-cta-text="Enquire">
         <MessageSquareText aria-hidden />
         Enquire
       </Link>
