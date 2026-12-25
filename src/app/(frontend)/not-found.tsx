@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { NotFoundEvent } from '@/components/analytics/NotFoundEvent'
 import styles from './not-found.module.css'
 
 export const metadata = { title: 'Page not found', robots: { index: false } }
@@ -6,6 +7,7 @@ export const metadata = { title: 'Page not found', robots: { index: false } }
 export default function NotFound() {
   return (
     <section className={`section ${styles.page}`}>
+      <NotFoundEvent />
       <div className="container container--narrow">
         <p className="eyebrow">Error 404</p>
         <h1 className="h2">We couldn’t find that page.</h1>

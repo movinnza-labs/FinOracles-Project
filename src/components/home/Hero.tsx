@@ -40,7 +40,7 @@ export function Hero({ hero, phone }: HeroProps) {
 
   const actions = (
     <div className={styles.actions}>
-      {hero.primaryCta?.url && <ButtonLink link={hero.primaryCta} variant="primary" />}
+      {hero.primaryCta?.url && <ButtonLink link={hero.primaryCta} variant="primary" ctaLocation="hero" />}
       {hero.showPhoneButton && phone && (
         <a href={phone.href} className="btn btn--onDark">
           <Phone aria-hidden />

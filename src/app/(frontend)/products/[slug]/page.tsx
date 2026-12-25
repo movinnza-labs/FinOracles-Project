@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: Props) {
         ]}
       >
         <div className={styles.heroActions}>
-          <a href="#enquire" className="btn btn--primary">
+          <a href="#enquire" className="btn btn--primary" data-cta-location="product_page" data-cta-text="Talk to an Expert">
             Talk to an Expert <ArrowRight aria-hidden />
           </a>
           {phone && (

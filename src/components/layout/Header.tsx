@@ -114,7 +114,7 @@ export function Header({ logo, siteName, navItems, cta, phone, productMenu = [] 
           </a>
         )}
 
-        {cta?.url && <CmsLink link={cta} className={`btn btn--primary ${styles.cta}`} />}
+        {cta?.url && <CmsLink link={cta} ctaLocation="header" className={`btn btn--primary ${styles.cta}`} />}
 
         <button
           type="button"
@@ -147,7 +147,7 @@ export function Header({ logo, siteName, navItems, cta, phone, productMenu = [] 
             ))}
           </ul>
           <div className={styles.panelActions}>
-            {cta?.url && <CmsLink link={cta} className="btn btn--primary" />}
+            {cta?.url && <CmsLink link={cta} ctaLocation="header" className="btn btn--primary" />}
             {phone && (
               <a href={phone.href} className="btn btn--outline">
                 <Phone aria-hidden /> {phone.display}

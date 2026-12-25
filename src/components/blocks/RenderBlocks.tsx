@@ -52,7 +52,7 @@ async function BlockView({ block, settings }: { block: Block; settings: SiteSett
               {!!block.links?.length && (
                 <div className={styles.actions}>
                   {block.links.map((link, i) => (
-                    <ButtonLink key={link.id ?? i} link={link} />
+                    <ButtonLink key={link.id ?? i} link={link} ctaLocation="mid_page" />
                   ))}
                 </div>
               )}
@@ -151,7 +151,7 @@ async function BlockView({ block, settings }: { block: Block; settings: SiteSett
               {!!block.links?.length && (
                 <div className={styles.actions}>
                   {block.links.map((link, i) => (
-                    <ButtonLink key={link.id ?? i} link={link} variant={link.style === 'outline' ? 'onDark' : link.style} />
+                    <ButtonLink key={link.id ?? i} link={link} variant={link.style === 'outline' ? 'onDark' : link.style} ctaLocation="mid_page" />
                   ))}
                 </div>
               )}

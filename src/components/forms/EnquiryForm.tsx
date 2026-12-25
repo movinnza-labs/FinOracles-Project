@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useActionState } from 'react'
+import { useActionState, useEffect, useRef, type SyntheticEvent } from 'react'
 import { CircleAlert, CircleCheck, Send } from 'lucide-react'
 import { submitEnquiry, type EnquiryState } from '@/lib/actions/enquiry'
+import { pushEvent } from '@/lib/track'
 import styles from './EnquiryForm.module.css'
 
 const initial: EnquiryState = { status: 'idle' }
@@ -23,6 +24,28 @@ type EnquiryFormProps = {
 
 type ErrorKey = keyof NonNullable<EnquiryState['errors']>
 
+/** error_type values expected by GTM, one per field that failed. */
+const errorTypes = ({ errors = {}, values }: EnquiryState): string[] => {
+  const types: string[] = []
+  if (errors.name) types.push('missing_name')
+  if (errors.phone) types.push(values?.phone ? 'invalid_phone' : 'missing_phone')
+  if (errors.email) types.push('invalid_email')
+  if (errors.consent) types.push('missing_consent')
+  return types
+}
+
+/** Reports the server's answer. Personal details are never included. */
+const trackResult = (result: EnquiryState, form_type: string, interest: string) => {
+  if (result.status === 'success') {
+    if (result.counted) pushEvent('lead_submit', { form_type, interest })
+    else pushEvent('lead_submit_not_counted', { form_type, reason: result.reason })
+  } else if (result.errors) {
+    for (const error_type of errorTypes(result)) pushEvent('form_field_error', { form_type, error_type })
+  } else {
+    pushEvent('lead_submit_error', { form_type, error_reason: 'server_error' })
+  }
+}
+
 export function EnquiryForm({
   heading = 'Request a Call Back',
   interestOptions = [],
@@ -30,9 +53,49 @@ export function EnquiryForm({
   defaultMessage,
   submitLabel = 'Request a Call Back',
 }: EnquiryFormProps) {
-  // React resets action forms after submit; failed submissions restore values via defaultValue.
-  const [state, action, pending] = useActionState(submitEnquiry, initial)
   const pathname = usePathname()
+  const formType = pathname === '/contact' ? 'contact' : 'home_enquiry'
+  const started = useRef(false)
+  const openedAt = useRef(0)
+  useEffect(() => {
+    openedAt.current = Date.now()
+  }, [])
+
+  const submit = async (prev: EnquiryState, formData: FormData): Promise<EnquiryState> => {
+    const text = (name: string) => String(formData.get(name) ?? '')
+    if (openedAt.current) formData.set('elapsedMs', String(Date.now() - openedAt.current))
+    let result: EnquiryState
+    try {
+      result = await submitEnquiry(prev, formData)
+    } catch {
+      // No answer from the server (e.g. the connection dropped): keep what was typed.
+      pushEvent('lead_submit_error', { form_type: formType, error_reason: 'network_error' })
+      return {
+        status: 'error',
+        message: 'Sorry, something went wrong. Please call or WhatsApp us instead.',
+        values: {
+          name: text('name'),
+          phone: text('phone'),
+          email: text('email'),
+          interest: text('interest'),
+          callbackTime: text('callbackTime'),
+          message: text('message'),
+        },
+      }
+    }
+    trackResult(result, formType, text('interest') || 'general_enquiry')
+    return result
+  }
+
+  // React resets action forms after submit; failed submissions restore values via defaultValue.
+  const [state, action, pending] = useActionState(submit, initial)
+
+  // First tap or typing in a field. Not onFocus: the homepage "Enquire about" button focuses the form.
+  const trackStart = (e: SyntheticEvent) => {
+    if (started.current || !(e.target as Element).closest('input, select, textarea, button, label')) return
+    started.current = true
+    pushEvent('form_start', { form_type: formType })
+  }
   const failed = state.status === 'error'
   const options = [GENERAL_INTEREST, ...interestOptions.filter((o) => o !== GENERAL_INTEREST)]
 
@@ -47,7 +110,7 @@ export function EnquiryForm({
     ) : null
 
   return (
-    <form action={action} className={styles.form} noValidate>
+    <form action={action} className={styles.form} noValidate onClickCapture={trackStart} onInputCapture={trackStart}>
       {heading && <h3 className={styles.heading}>{heading}</h3>}
 
       <div className={styles.row}>

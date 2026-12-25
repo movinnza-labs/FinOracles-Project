@@ -53,7 +53,7 @@ export function Team({ data, members, cta }: TeamProps) {
         </div>
         {cta && (
           <p className={`${styles.cta} reveal`}>
-            <Link href={cta.url} className="btn btn--primary">
+            <Link href={cta.url} className="btn btn--primary" data-cta-location="mid_page" data-cta-text={cta.label}>
               {cta.label}
               <ArrowRight aria-hidden />
             </Link>

@@ -982,6 +982,8 @@ export const buildContent = <T>(img: (key: SeedImageKey) => T) => {
               ],
             },
             'We do not sell your personal information. We share it only with our employees and partners (such as fund houses, insurers or platforms you choose to transact with) where needed to serve you, or when required by law.',
+            { h2: 'Analytics' },
+            'We use Google Analytics and Microsoft Clarity to understand how visitors use this site. These tools collect data such as pages visited, clicks and scrolling. They do not collect what you type in forms.',
             { h2: 'Data security and retention' },
             'We use reasonable technical and organisational measures to protect your information, and keep it only for as long as needed for the purposes above or as required by law.',
             { h2: 'Your rights' },
